@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shopkeeper Dashboard</title>
+<style>
+body{
+    font-family: Arial;
+    background:#f0f5ff;
+    text-align:center;
+    margin:0;
+    padding:0;
+}
+header{
+    background:#1565c0;
+    color:white;
+    padding:20px;
+    font-size:26px;
+}
+.container{
+    margin-top:20px;
+}
+input{
+    padding:10px;
+    margin:10px;
+    width:220px;
+}
+button{
+    padding:10px 20px;
+    background:#1565c0;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin:5px;
+}
+button:hover{
+    background:#0d47a1;
+}
+.dashboard{
+    display:none;
+    margin-top:20px;
+}
+.tab{
+    display:inline-block;
+    padding:10px 20px;
+    background:#4CAF50;
+    color:white;
+    margin:5px;
+    border-radius:6px;
+    cursor:pointer;
+}
+.tab:hover{
+    background:#2e7d32;
+}
+.active-tab{
+    background:#2e7d32;
+}
+.section{
+    display:none;
+    margin-top:20px;
+    padding:20px;
+}
+.shop-item{
+    background:#fff;
+    padding:10px;
+    margin:5px;
+    border-radius:6px;
+    cursor:pointer;
+    box-shadow:0 0 5px #aaa;
+}
+.shop-item:hover{
+    background:#cce0ff;
+}
+.products-grid{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+.product-card{
+    background:white;
+    border-radius:10px;
+    margin:10px;
+    padding:10px;
+    width:150px;
+    box-shadow:0 0 5px #aaa;
+    text-align:center;
+}
+#langSelect{
+    margin-top:10px;
+    padding:5px;
+    font-size:16px;
+}
+#aiRecommendation{
+    margin-top:10px;
+    font-weight:bold;
+    font-size:18px;
+    color:#1565c0;
+}
+</style>
+</head>
+<body>
+
+<header id="header">Shopkeeper Dashboard</header>
+
+<!-- Language Selector -->
+<select id="langSelect" onchange="changeLanguage()">
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
+    <option value="kn">ಕನ್ನಡ</option>
+</select>
+
+<!-- Registration Form -->
+<div class="container" id="registrationForm">
+    <h3>Register Your Shop</h3>
+    <input type="text" placeholder="Shop Name" id="shopName"><br>
+    <input type="text" placeholder="Shopkeeper Name" id="shopkeeperName"><br>
+    <input type="text" placeholder="Area / Village" id="areaName"><br>
+    <button onclick="registerShop()">Register</button>
+    <h4>Registered Shops</h4>
+    <div id="registeredShops"></div>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+    <div id="aiRecommendation">AI Recommendation: None</div>
+    <div>
+        <span class="tab active-tab" id="productsTab" onclick="showSection('productsSection')">Products</span>
+        <span class="tab" id="ordersTab" onclick="showSection('ordersSection')">Orders</span>
+    </div>
+
+    <!-- Products Section -->
+    <div class="section" id="productsSection" style="display:block;">
+        <h3>Products</h3>
+        <input type="text" placeholder="Product Name" id="productName">
+        <input type="number" placeholder="Price" id="productPrice">
+        <button onclick="addProduct()">Add Product</button>
+        <div id="productList" class="products-grid"></div>
+    </div>
+
+    <!-- Orders Section -->
+    <div class="section" id="ordersSection">
+        <h3>Incoming Orders</h3>
+        <div id="ordersList">
+            <p>No orders yet.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Language data
+const langData = {
+    en: {header:"Shopkeeper Dashboard", shopName:"Shop Name", shopkeeperName:"Shopkeeper Name", area:"Area / Village", registerBtn:"Register", registeredShops:"Registered Shops", productsTab:"Products", ordersTab:"Orders", productName:"Product Name", productPrice:"Price", addProductBtn:"Add Product", noOrders:"No orders yet.", orderAccepted:"Order Accepted!", orderRejected:"Order Rejected!"},
+    hi: {header:"दुकानदार डैशबोर्ड", shopName:"दुकान का नाम", shopkeeperName:"दुकानदार का नाम", area:"क्षेत्र / गांव", registerBtn:"रजिस्टर करें", registeredShops:"रजिस्टर्ड दुकानें", productsTab:"उत्पाद", ordersTab:"ऑर्डर", productName:"उत्पाद का नाम", productPrice:"कीमत", addProductBtn:"उत्पाद जोड़ें", noOrders:"कोई ऑर्डर नहीं।", orderAccepted:"ऑर्डर स्वीकार किया गया!", orderRejected:"ऑर्डर अस्वीकार किया गया!"},
+    kn: {header:"ಅಂಗಡಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", shopName:"ಅಂಗಡಿಯ ಹೆಸರು", shopkeeperName:"ಅಂಗಡಿದಾರರ ಹೆಸರು", area:"ಪ್ರದೇಶ / ಗ್ರಾಮ", registerBtn:"ನೋಂದಣಿ ಮಾಡಿ", registeredShops:"ನೋಂದಣಿ ಅಂಗಡಿಗಳು", productsTab:"ಉತ್ಪನ್ನಗಳು", ordersTab:"ಆರ್ಡರ್‌ಗಳು", productName:"ಉತ್ಪನ್ನದ ಹೆಸರು", productPrice:"ಬೆಲೆ", addProductBtn:"ಉತ್ಪನ್ನ ಸೇರಿಸಿ", noOrders:"ಇಲ್ಲಿಗೆ ಯಾವ ಆರ್ಡರ್ ಇಲ್ಲ", orderAccepted:"ಆರ್ಡರ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ!", orderRejected:"ಆರ್ಡರ್ ನಿರಾಕರಿಸಲಾಗಿದೆ!"}
+};
+
+let currentLang='en', shops=[], currentShopIndex=null;
+
+// Load shops
+if(localStorage.getItem('shops')){shops=JSON.parse(localStorage.getItem('shops')); displayRegisteredShops();}
+
+// Language change
+function changeLanguage(){currentLang=document.getElementById('langSelect').value; updateTexts();}
+function updateTexts(){
+    const lang=langData[currentLang];
+    document.getElementById('header').innerText=lang.header;
+    document.getElementById('shopName').placeholder=lang.shopName;
+    document.getElementById('shopkeeperName').placeholder=lang.shopkeeperName;
+    document.getElementById('areaName').placeholder=lang.area;
+    document.querySelector('#registrationForm button').innerText=lang.registerBtn;
+    document.querySelector('#registrationForm h4').innerText=lang.registeredShops;
+    document.getElementById('productsTab').innerText=lang.productsTab;
+    document.getElementById('ordersTab').innerText=lang.ordersTab;
+    document.getElementById('productName').placeholder=lang.productName;
+    document.getElementById('productPrice').placeholder=lang.productPrice;
+    document.querySelector('#productsSection button').innerText=lang.addProductBtn;
+    if(currentShopIndex!==null) displayOrders();
+    displayRecommendation();
+}
+
+// Register shop
+function registerShop(){
+    const shopName=document.getElementById('shopName').value;
+    const shopkeeperName=document.getElementById('shopkeeperName').value;
+    const area=document.getElementById('areaName').value;
+    if(shopName==""||shopkeeperName==""||area==""){alert("Please fill all fields!"); return;}
+    const shop={shopName,shopkeeperName,area,products:[],orders:[]};
+    shops.push(shop);
+    localStorage.setItem('shops',JSON.stringify(shops));
+    alert(`${shopName} Registered Successfully!`);
+    displayRegisteredShops();
+    document.getElementById('shopName').value='';document.getElementById('shopkeeperName').value='';document.getElementById('areaName').value='';
+}
+
+// Display shops
+function displayRegisteredShops(){
+    const container=document.getElementById('registeredShops'); container.innerHTML='';
+    shops.forEach((shop,index)=>{
+        const div=document.createElement('div');
+        div.className='shop-item';
+        div.innerText=`${shop.shopName} - ${shop.shopkeeperName} (${shop.area})`;
+        div.onclick=()=>openShopDashboard(index);
+        container.appendChild(div);
+    });
+}
+
+// Open shop dashboard
+function openShopDashboard(index){
+    currentShopIndex=index; const shop=shops[index];
+    document.getElementById('dashboard').style.display='block';
+    document.getElementById('header').innerText=`${shop.shopName}, ${shop.area}`;
+    displayProducts(); displayOrders(); displayRecommendation();
+}
+
+// Tabs
+function showSection(sectionId){
+    document.getElementById('productsSection').style.display='none';
+    document.getElementById('ordersSection').style.display='none';
+    document.getElementById('productsTab').classList.remove('active-tab');
+    document.getElementById('ordersTab').classList.remove('active-tab');
+    document.getElementById(sectionId).style.display='block';
+    if(sectionId==='productsSection') document.getElementById('productsTab').classList.add('active-tab'); else document.getElementById('ordersTab').classList.add('active-tab');
+}
+
+// Products
+function addProduct(){
+    const name=document.getElementById('productName').value;
+    const price=document.getElementById('productPrice').value;
+    if(name==""||price==""){alert("Enter product name and price"); return;}
+    shops[currentShopIndex].products.push({name,price});
+    localStorage.setItem('shops',JSON.stringify(shops));
+    displayProducts();
+    document.getElementById('productName').value=''; document.getElementById('productPrice').value='';
+    displayRecommendation();
+}
+
+function displayProducts(){
+    const list=document.getElementById('productList'); list.innerHTML='';
+    shops[currentShopIndex].products.forEach((p,idx)=>{
+        const div=document.createElement('div'); div.className='product-card';
+        div.innerHTML=`${p.name}<br>₹${p.price}<br><button onclick="deleteProduct(${idx})">Delete</button>`;
+        list.appendChild(div);
+    });
+}
+
+function deleteProduct(idx){
+    shops[currentShopIndex].products.splice(idx,1);
+    localStorage.setItem('shops',JSON.stringify(shops));
+    displayProducts();
+    displayRecommendation();
+}
+
+// Orders
+function addIncomingOrder(product,quantity){
+    shops[currentShopIndex].orders.push({product,quantity});
+    localStorage.setItem('shops',JSON.stringify(shops));
+    displayOrders();
+    displayRecommendation();
+}
+
+function displayOrders(){
+    const list=document.getElementById('ordersList'); list.innerHTML='';
+    const orders=shops[currentShopIndex].orders;
+    if(orders.length===0){ list.innerHTML=`<p>${langData[currentLang].noOrders}</p>`; return;}
+    orders.forEach((o)=>{const div=document.createElement('div'); div.className='order-item';
+        div.innerHTML=`Product: ${o.product} - Quantity: ${o.quantity} 
+        <button onclick="alert('${langData[currentLang].orderAccepted}')">Accept</button>
+        <button onclick="alert('${langData[currentLang].orderRejected}')">Reject</button>`;
+        list.appendChild(div);
+    });
+}
+
+// AI Recommendation
+function getAIRecommendation() {
+    if(currentShopIndex === null) return "None";
+    const products = shops[currentShopIndex].products;
+    if(products.length === 0) return "None";
+    const randomIndex = Math.floor(Math.random() * products.length);
+    return products[randomIndex].name;
+}
+function displayRecommendation() {
+    const container = document.getElementById('aiRecommendation');
+    if(container) container.innerText = "AI Recommendation: " + getAIRecommendation();
+}
+
+// Demo fake orders every 5 sec
+setInterval(()=>{
+    if(currentShopIndex!==null){
+        const fake=["Rice","Wheat","Oil","Sugar"];
+        addIncomingOrder(fake[Math.floor(Math.random()*fake.length)],Math.floor(Math.random()*5)+1);
+    }
+},5000);
+
+// Initialize language
+updateTexts();
+</script>
+</body>
+</html>

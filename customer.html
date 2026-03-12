@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Customer Dashboard</title>
+<style>
+body{
+    font-family: Arial;
+    background:#eef7ee;
+    text-align:center;
+    margin:0;
+    padding:0;
+}
+header{
+    background:#2e7d32;
+    color:white;
+    padding:20px;
+    font-size:26px;
+}
+.container{
+    margin-top:20px;
+}
+input, select{
+    padding:8px;
+    margin:5px;
+}
+button{
+    padding:10px 20px;
+    background:#4CAF50;
+    color:white;
+    border:none;
+    border-radius:6px;
+    font-size:16px;
+    cursor:pointer;
+}
+button:hover{
+    background:#2e7d32;
+}
+table{
+    width:80%;
+    margin:20px auto;
+    border-collapse: collapse;
+}
+th, td{
+    border:1px solid #aaa;
+    padding:8px;
+    text-align:center;
+}
+th{
+    background:#4CAF50;
+    color:white;
+}
+.ai-suggestion{
+    background:#fff3cd;
+    color:#856404;
+    margin-top:15px;
+    padding:10px;
+    border-radius:6px;
+    width:80%;
+    margin-left:auto;
+    margin-right:auto;
+}
+#langSelect{
+    margin-top:10px;
+    padding:5px;
+    font-size:16px;
+}
+</style>
+</head>
+<body>
+
+<header id="header">Customer Dashboard</header>
+
+<select id="langSelect" onchange="changeLanguage()">
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
+    <option value="kn">ಕನ್ನಡ</option>
+</select>
+
+<div class="container" id="registrationForm">
+    <h3 id="registerTitle">Register as Customer</h3>
+    <input type="text" placeholder="Name" id="custName"><br>
+    <input type="text" placeholder="Mobile Number" id="custMobile"><br>
+    <input type="text" placeholder="Address" id="custAddress"><br>
+    <button onclick="registerCustomer()" id="registerBtn">Register</button>
+    <h4 id="registeredCustTitle">Registered Customers</h4>
+    <div id="registeredCustomers"></div>
+</div>
+
+<div class="container" id="dashboard" style="display:none;">
+    <h3 id="welcomeMsg"></h3>
+    
+    <h4 id="productTableTitle">Available Products</h4>
+    <table id="productTable">
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    
+    <button onclick="placeOrder()" id="placeOrderBtn">Place Order</button>
+    
+    <h4 id="previousOrdersTitle">Previous Orders</h4>
+    <div id="previousOrders"></div>
+    
+    <div class="ai-suggestion" id="aiSuggestion"></div>
+</div>
+
+<script>
+// Language data
+const langData = {
+    en:{
+        header:"Customer Dashboard",
+        registerTitle:"Register as Customer",
+        registerBtn:"Register",
+        registeredCustTitle:"Registered Customers",
+        productTableTitle:"Available Products",
+        placeOrderBtn:"Place Order",
+        previousOrdersTitle:"Previous Orders",
+        aiSuggestion:"Customers also buy: ",
+        orderPlaced:"Order placed successfully!",
+        enterQuantity:"Please enter quantity for selected products!",
+        welcomeMsg:"Welcome, "
+    },
+    hi:{
+        header:"ग्राहक डैशबोर्ड",
+        registerTitle:"ग्राहक के रूप में पंजीकरण करें",
+        registerBtn:"पंजीकरण करें",
+        registeredCustTitle:"पंजीकृत ग्राहक",
+        productTableTitle:"उपलब्ध उत्पाद",
+        placeOrderBtn:"ऑर्डर करें",
+        previousOrdersTitle:"पूर्व आदेश",
+        aiSuggestion:"ग्राहक अक्सर खरीदते हैं: ",
+        orderPlaced:"ऑर्डर सफलतापूर्वक दिया गया!",
+        enterQuantity:"कृपया चयनित उत्पादों की मात्रा दर्ज करें!",
+        welcomeMsg:"स्वागत है, "
+    },
+    kn:{
+        header:"ಗ್ರಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+        registerTitle:"ಗ್ರಾಹಕ ретінде ನೋಂದಣಿ ಮಾಡಿ",
+        registerBtn:"ನೋಂದಣಿ ಮಾಡಿ",
+        registeredCustTitle:"ನೋಂದಣಿ ಗ್ರಾಹಕರು",
+        productTableTitle:"ಲಭ್ಯವಿರುವ ಉತ್ಪನ್ನಗಳು",
+        placeOrderBtn:"ಆರ್ಡರ್ ಮಾಡಿ",
+        previousOrdersTitle:"ಹಿಂದಿನ ಆರ್ಡರ್‌ಗಳು",
+        aiSuggestion:"ಗ್ರಾಹಕರು ಸಾಮಾನ್ಯವಾಗಿ ಖರೀದಿಸುತ್ತಾರೆ: ",
+        orderPlaced:"ಆರ್ಡರ್ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ!",
+        enterQuantity:"ದಯವಿಟ್ಟು ಆಯ್ಕೆ ಮಾಡಿದ ಉತ್ಪನ್ನಗಳ ಪ್ರಮಾಣ ನಮೂದಿಸಿ!",
+        welcomeMsg:"ಸ್ವಾಗತ, "
+    }
+};
+
+let currentLang='en';
+let customers = [];
+let currentCustomerIndex = null;
+let shopProducts = [];
+let customerOrder = [];
+
+// Load shop products (demo first shop)
+if(localStorage.getItem('shops')){
+    const shops = JSON.parse(localStorage.getItem('shops'));
+    if(shops.length>0) shopProducts = shops[0].products;
+}
+
+// Load customers
+if(localStorage.getItem('customers')){
+    customers = JSON.parse(localStorage.getItem('customers'));
+    displayRegisteredCustomers();
+}
+
+function changeLanguage(){
+    currentLang = document.getElementById('langSelect').value;
+    updateTexts();
+}
+
+function updateTexts(){
+    const lang = langData[currentLang];
+    document.getElementById('header').innerText = lang.header;
+    document.getElementById('registerTitle').innerText = lang.registerTitle;
+    document.getElementById('registerBtn').innerText = lang.registerBtn;
+    document.getElementById('registeredCustTitle').innerText = lang.registeredCustTitle;
+    document.getElementById('productTableTitle').innerText = lang.productTableTitle;
+    document.getElementById('placeOrderBtn').innerText = lang.placeOrderBtn;
+    document.getElementById('previousOrdersTitle').innerText = lang.previousOrdersTitle;
+    showAISuggestion();
+    if(currentCustomerIndex!==null){
+        document.getElementById('welcomeMsg').innerText = lang.welcomeMsg + customers[currentCustomerIndex].name;
+    }
+}
+
+// Register customer
+function registerCustomer(){
+    const name=document.getElementById('custName').value.trim();
+    const mobile=document.getElementById('custMobile').value.trim();
+    const address=document.getElementById('custAddress').value.trim();
+    if(!name || !mobile || !address){
+        alert("Please fill all fields!");
+        return;
+    }
+    const customer = {name, mobile, address, orders: []};
+    customers.push(customer);
+    localStorage.setItem('customers', JSON.stringify(customers));
+    alert(name + " Registered Successfully!");
+    displayRegisteredCustomers();
+    document.getElementById('custName').value='';
+    document.getElementById('custMobile').value='';
+    document.getElementById('custAddress').value='';
+}
+
+// Display registered customers
+function displayRegisteredCustomers(){
+    const container=document.getElementById('registeredCustomers');
+    container.innerHTML='';
+    customers.forEach((c, idx)=>{
+        const div=document.createElement('div');
+        div.style.cursor='pointer';
+        div.style.margin='5px';
+        div.style.padding='5px';
+        div.style.border='1px solid #aaa';
+        div.innerText = `${c.name} (${c.mobile})`;
+        div.onclick = ()=> openCustomerDashboard(idx);
+        container.appendChild(div);
+    });
+}
+
+// Open customer dashboard
+function openCustomerDashboard(idx){
+    currentCustomerIndex = idx;
+    document.getElementById('dashboard').style.display='block';
+    document.getElementById('registrationForm').style.display='none';
+    document.getElementById('welcomeMsg').innerText = langData[currentLang].welcomeMsg + customers[idx].name;
+    displayProductsTable();
+    displayPreviousOrders();
+    showAISuggestion();
+}
+
+// Display products in table
+function displayProductsTable(){
+    const tbody = document.querySelector('#productTable tbody');
+    tbody.innerHTML='';
+    shopProducts.forEach((p, idx)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML=`
+            <td><input type="checkbox" id="prodSel${idx}"></td>
+            <td>${p.name}</td>
+            <td>₹${p.price}</td>
+            <td><input type="number" id="prodQty${idx}" min="1" value="1" style="width:50px;"></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Place order
+function placeOrder(){
+    const selected=[];
+    shopProducts.forEach((p, idx)=>{
+        const checked=document.getElementById(`prodSel${idx}`).checked;
+        const qty=parseInt(document.getElementById(`prodQty${idx}`).value);
+        if(checked && qty>0) selected.push({product:p.name, quantity:qty});
+    });
+    if(selected.length===0){
+        alert(langData[currentLang].enterQuantity);
+        return;
+    }
+
+    // Save to customer orders
+    customers[currentCustomerIndex].orders.push(...selected);
+    localStorage.setItem('customers', JSON.stringify(customers));
+
+    // Save to first shop orders for demo
+    const shops=JSON.parse(localStorage.getItem('shops'));
+    if(shops.length>0) shops[0].orders.push(...selected);
+    localStorage.setItem('shops', JSON.stringify(shops));
+
+    // Reset selection
+    shopProducts.forEach((p, idx)=>{
+        document.getElementById(`prodSel${idx}`).checked=false;
+        document.getElementById(`prodQty${idx}`).value=1;
+    });
+
+    alert(langData[currentLang].orderPlaced);
+    displayPreviousOrders();
+    showAISuggestion();
+}
+
+// Display previous orders
+function displayPreviousOrders(){
+    const container=document.getElementById('previousOrders');
+    container.innerHTML='';
+    const orders = customers[currentCustomerIndex].orders;
+    if(orders.length===0){
+        container.innerHTML='<p>No orders yet.</p>';
+        return;
+    }
+    const table = document.createElement('table');
+    const header = document.createElement('tr');
+    header.innerHTML='<th>Product</th><th>Quantity</th>';
+    table.appendChild(header);
+    orders.forEach(o=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${o.product}</td><td>${o.quantity}</td>`;
+        table.appendChild(tr);
+    });
+    container.appendChild(table);
+}
+
+// AI Suggestion
+function showAISuggestion(){
+    if(currentCustomerIndex===null) return;
+    const selectedProducts = customers[currentCustomerIndex].orders.map(o=>o.product);
+    const suggested = shopProducts.map(p=>p.name).filter(p=>!selectedProducts.includes(p));
+    document.getElementById('aiSuggestion').innerHTML = `<strong>${langData[currentLang].aiSuggestion}</strong> ${suggested.join(', ') || 'None'}`;
+}
+
+// Initialize
+updateTexts();
+</script>
+
+</body>
+</html>

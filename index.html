@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Grocery Demo Dashboard</title>
+    <style>
+        body{
+            font-family: Arial;
+            background:#eef7ee;
+            text-align:center;
+            margin:0;
+            padding:0;
+        }
+        header{
+            background:#2e7d32;
+            color:white;
+            padding:20px;
+            font-size:28px;
+        }
+        .container{
+            margin-top:50px;
+        }
+        select, button{
+            padding:12px 25px;
+            margin:10px;
+            font-size:16px;
+            border-radius:6px;
+            border:none;
+            cursor:pointer;
+        }
+        button{
+            background:#4CAF50;
+            color:white;
+        }
+        button:hover{
+            background:#2e7d32;
+        }
+        #langSelect{
+            padding:10px;
+            font-size:16px;
+            margin-top:20px;
+        }
+    </style>
+</head>
+<body>
+
+<header id="header">Grocery Demo</header>
+
+<div class="container">
+    <h3 id="chooseText">Choose Dashboard</h3>
+    
+    <button id="customerBtn">Customer</button>
+    <button id="shopkeeperBtn">Shopkeeper</button>
+    
+    <br>
+    <select id="langSelect" onchange="changeLanguage()">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="kn">ಕನ್ನಡ</option>
+    </select>
+</div>
+
+<script>
+const langData = {
+    en: {header:"Grocery Demo", chooseText:"Choose Dashboard", customerBtn:"Customer", shopkeeperBtn:"Shopkeeper"},
+    hi: {header:"ग्रॉसरी डेमो", chooseText:"डैशबोर्ड चुनें", customerBtn:"ग्राहक", shopkeeperBtn:"दुकानदार"},
+    kn: {header:"ಗ್ರೋಸರಿ ಡೆಮೊ", chooseText:"ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ", customerBtn:"ಗ್ರಾಹಕ", shopkeeperBtn:"ಅಂಗಡಿ"}
+};
+
+let currentLang = 'en';
+
+function changeLanguage(){
+    currentLang = document.getElementById('langSelect').value;
+    const lang = langData[currentLang];
+    document.getElementById('header').innerText = lang.header;
+    document.getElementById('chooseText').innerText = lang.chooseText;
+    document.getElementById('customerBtn').innerText = lang.customerBtn;
+    document.getElementById('shopkeeperBtn').innerText = lang.shopkeeperBtn;
+}
+
+// Button actions
+document.getElementById('customerBtn').onclick = function(){
+    window.location.href = 'Customer.html';
+}
+document.getElementById('shopkeeperBtn').onclick = function(){
+    window.location.href = 'Shopkeeper.html';
+}
+
+// Initialize language
+changeLanguage();
+</script>
+
+</body>
+</html>
